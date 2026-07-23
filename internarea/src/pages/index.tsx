@@ -25,6 +25,7 @@ export default function SvgSlider() {
     "Design",
     "Data Science",
   ];
+
   // const internships = [
   //   {
   //     _id: "1",
@@ -84,6 +85,7 @@ export default function SvgSlider() {
   //     category: "Design",
   //   },
   // ];
+
   const slides = [
     {
       pattern: "pattern-1",
@@ -119,8 +121,8 @@ export default function SvgSlider() {
     const fetchdata = async () => {
       try {
         const [internshipres, jobres] = await Promise.all([
-          axios.get("https://internshala-clone-y2p2.onrender.com/api/internship"),
-          axios.get("https://internshala-clone-y2p2.onrender.com/api/job"),
+          axios.get("process.env.NEXT_PUBLIC_API_URL/api/internship"),
+          axios.get("process.env.NEXT_PUBLIC_API_URL/api/job"),
         ]);
         setinternship(internshipres.data);
         setjob(jobres.data);
@@ -370,3 +372,5 @@ export default function SvgSlider() {
     </div>
   );
 }
+
+

@@ -27,7 +27,7 @@ const index = () => {
     try {
       setisloading(true);
       const res = await axios.post(
-        "https://internshala-clone-y2p2.onrender.com/api/admin/adminlogin",
+        "process.env.NEXT_PUBLIC_API_URL/api/admin/adminlogin",
         formadata
       );
       toast.success("logged in successfuly");
