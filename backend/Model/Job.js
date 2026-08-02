@@ -8,13 +8,10 @@ const JobShcema = new mongoose.Schema({
   aboutCompany: String,
   aboutJob: String,
   whoCanApply: String,
-  perks: Array,
+  perks: String,
   AdditionalInfo: String,
   CTC: String,
   StartDate: String,
-  createAt: {
-    type: Date,
-    default: Date.now,
-  },
+  createAt: { type: Date, default: Date.now },
 });
 module.exports = mongoose.model("Job", JobShcema);

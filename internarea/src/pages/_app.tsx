@@ -1,6 +1,5 @@
-import Footer from "@/Components/Fotter";
 import Navbar from "@/Components/Navbar";
-import "@/styles/globals.css";
+import "../styles/globals.css";
 import type { AppProps } from "next/app";
 import { store } from "../store/store";
 import { Provider, useDispatch } from "react-redux";
@@ -9,34 +8,51 @@ import { auth } from "@/firebase/firebase";
 import { login, logout } from "@/Feature/Userslice";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-export default function App({ Component, pageProps }: AppProps) {
-  function AuthListener() {
-    const dispatch = useDispatch();
-    useEffect(() => {
-      auth.onAuthStateChanged((authuser) => {
-        if (authuser) {
-          dispatch(
-            login({
-              uid: authuser.uid,
-              photo: authuser.photoURL,
-              name: authuser.displayName,
-              email: authuser.email,
-              phoneNumber: authuser.phoneNumber,
-            })
-          );
-        } else {
-          dispatch(logout());
-        }
-      });
-    }, [dispatch]);
-    return null;
-  }
+import axios from "axios";
+import Footer from "@/Components/Fotter"; 
 
+function AuthListener() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (authuser) => {
+      if (authuser) {
+        dispatch(
+          login({
+            uid: authuser.uid,
+            photo: authuser.photoURL,
+            name: authuser.displayName,
+            email: authuser.email,
+          })
+        );
+
+        try {
+          await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/user/sync`, {
+            uid: authuser.uid,
+            name: authuser.displayName || "User",
+            email: authuser.email,
+            photo: authuser.photoURL || "",
+          });
+        } catch (error) {
+          console.error("Backend sync failed:", error);
+        }
+      } else {
+        dispatch(logout());
+      }
+    });
+
+    return () => unsubscribe();
+  }, [dispatch]);
+
+  return null;
+}
+
+export default function App({ Component, pageProps }: AppProps) {
   return (
     <Provider store={store}>
-      <AuthListener />
       <div className="bg-white">
-        <ToastContainer/>
+        <AuthListener />
+        <ToastContainer />
         <Navbar />
         <Component {...pageProps} />
         <Footer />
@@ -44,7 +60,3 @@ export default function App({ Component, pageProps }: AppProps) {
     </Provider>
   );
 }
-
-
-
-

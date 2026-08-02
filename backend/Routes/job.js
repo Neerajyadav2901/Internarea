@@ -28,6 +28,7 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const data = await Job.find();
+   
     res.json(data).status(200);
   } catch (error) {
     console.log(error);

@@ -3,6 +3,7 @@ import { User, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
+import Link from "next/link"; // Link import kiya gaya hai
 
 const index = () => {
   const [formadata, setformadata] = useState({
@@ -11,6 +12,7 @@ const index = () => {
   });
   const router = useRouter();
   const [isloading, setisloading] = useState(false);
+
   const handlechange = (e: any) => {
     const { name, value } = e.target;
     setformadata((prev) => ({
@@ -18,19 +20,20 @@ const index = () => {
       [name]: value,
     }));
   };
+
   const handlesubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formadata.username || !formadata.password) {
-      toast.error("Please fill in all detials");
+      toast.error("Please fill in all details");
       return;
     }
     try {
       setisloading(true);
       const res = await axios.post(
-        "process.env.NEXT_PUBLIC_API_URL/api/admin/adminlogin",
+        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/adminlogin`,
         formadata
       );
-      toast.success("logged in successfuly");
+      toast.success("Logged in successfully");
       router.push("/adminpanel");
     } catch (error) {
       console.log(error);
@@ -39,6 +42,7 @@ const index = () => {
       setisloading(false);
     }
   };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -97,6 +101,18 @@ const index = () => {
                   placeholder="Enter your password"
                 />
               </div>
+
+              {/* ====== NAYA: Forgot Password Link Yahan Add Kiya Gaya Hai ====== */}
+              <div className="flex items-center justify-end mt-2">
+                <Link 
+                  href="/forgot-password" 
+                  className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors"
+                >
+                  Forgot your password?
+                </Link>
+              </div>
+              {/* ========================================================= */}
+
             </div>
             <div>
               <button
@@ -110,7 +126,7 @@ const index = () => {
                     Signing in...
                   </div>
                 ) : (
-                  " Sign in"
+                  "Sign in"
                 )}
               </button>
             </div>
@@ -122,3 +138,4 @@ const index = () => {
 };
 
 export default index;
+

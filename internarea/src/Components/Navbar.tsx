@@ -1,19 +1,21 @@
-import React, { use, useEffect, useRef, useState } from "react";
-import logo from "../Assets/logo.png";
+import React, { useState } from "react";
 import Link from "next/link";
 import { auth, provider } from "../firebase/firebase";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { signInWithPopup, signOut } from "firebase/auth";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { selectuser } from "@/Feature/Userslice";
+
 interface User {
   name: string;
   email: string;
   photo: string;
 }
+
 const Navbar = () => {
   const user = useSelector(selectuser);
+
   const handlelogin = async () => {
     try {
       await signInWithPopup(auth, provider);
@@ -22,45 +24,59 @@ const Navbar = () => {
       console.error(error);
       toast.error("login failed");
     }
-    // setuser({
-    //   name: "Rahul",
-    //   email: "xyz@gmail.com",
-    //   photo:
-    //     "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=64&h=64&fit=crop&crop=faces",
-    // });
   };
+
   const handlelogout = () => {
     signOut(auth);
   };
+
   return (
     <div className="relative">
       <nav className="bg-white shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
+            
             {/* Logo */}
             <div className="flex-shrink-0">
-              <a href="/" className="text-xl font-bold text-blue-600">
-                <img src={"/logo.png"} alt="" className="h-16" />
-              </a>
+              <Link href="/" className="text-xl font-bold text-blue-600">
+                <img src={"/logo.png"} alt="Logo" className="h-16" />
+              </Link>
             </div>
+
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-8">
-              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600">
+              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors">
                 <Link href={"/internship"}>
                   <span>Internships</span>
                 </Link>
               </button>
-              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600">
+
+              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors">
                 <Link href={"/job"}>
                   <span>Jobs</span>
                 </Link>
               </button>
+
+              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium transition-colors">
+                <Link href={"/public-space"}>
+                  <span>Public Space 🌍</span>
+                </Link>
+              </button>
+
+              {/* ===== NAYA ADD KIYA GAYA PRICING LINK ===== */}
+              <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium transition-colors">
+                <Link href={"/pricing"}>
+                  <span>Pricing 💎</span>
+                </Link>
+              </button>
+              {/* ================================================== */}
+
               <div className="flex items-center bg-gray-100 rounded-full px-4 py-2">
                 <Search size={16} className="text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search opportunities..."
-                  className="ml-2 bg-transparent focus:outline-none text-sm w-48"
+                  className="ml-2 bg-transparent focus:outline-none text-sm w-48 text-black"
                 />
               </div>
             </div>
@@ -68,19 +84,18 @@ const Navbar = () => {
             {/* Auth Buttons */}
             <div className="flex items-center space-x-4">
               {user ? (
-                <div className="relative flex">
+                <div className="relative flex items-center space-x-4">
                   <button className="flex items-center space-x-2">
-                    {" "}
                     <Link href={"/profile"}>
                       <img
-                        src={user.photo}
-                        alt=""
-                        className="w-8 h-8 rounded-full"
+                        src={user.photo || "/logo.png"}
+                        alt="Profile"
+                        className="w-8 h-8 rounded-full border border-gray-200 object-cover"
                       />
                     </Link>
                   </button>
                   <button
-                    className="flex items-center w-full px-4 py-2  text-gray-700  hover:bg-gray-200 rounded-lg"
+                    className="flex items-center w-full px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                     onClick={handlelogout}
                   >
                     Logout
@@ -90,7 +105,7 @@ const Navbar = () => {
                 <>
                   <button
                     onClick={handlelogin}
-                    className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2 flex items-center justify-center space-x-2 hover:bg-gray-50 "
+                    className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2 flex items-center justify-center space-x-2 hover:bg-gray-50 transition-colors"
                   >
                     <svg className="w-5 h-5" viewBox="0 0 24 24">
                       <path
@@ -110,22 +125,19 @@ const Navbar = () => {
                         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                       />
                     </svg>
-                    <span className="text-gray-700">Continue with google</span>
+                    <span className="text-gray-700 font-medium">Continue with Google</span>
                   </button>
-                  {/* <button className="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">
-                    {" "}
-                    <Link href={"/"}>Register</Link>
-                  </button> */}
-                  <a
+                  <Link
                     href="/adminlogin"
-                    className="text-gray-600 hover:text-gray-800"
+                    className="text-gray-600 hover:text-gray-800 font-medium"
                   >
                     Admin
-                  </a>
+                  </Link>
                 </>
               )}
             </div>
-          </div>{" "}
+            
+          </div>
         </div>
       </nav>
     </div>

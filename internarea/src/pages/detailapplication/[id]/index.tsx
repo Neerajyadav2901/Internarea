@@ -2,7 +2,7 @@ import axios from "axios";
 import { Building2, Calendar, FileText, Loader2, User } from "lucide-react";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-
+ 
 const index = () => {
   const router = useRouter();
   const { id } = router.query;
@@ -13,7 +13,7 @@ const index = () => {
       try {
         setloading(true);
         const res = await axios.get(
-          `process.env.NEXT_PUBLIC_API_URL/api/application/${id}`
+          `${process.env.NEXT_PUBLIC_API_URL}/api/application/${id}`
         );
         console.log(res.data);
         setdata(res.data);
