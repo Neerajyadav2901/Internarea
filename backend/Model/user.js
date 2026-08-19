@@ -28,6 +28,26 @@ const UserSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+
+  hasPremiumResume: { type: Boolean, default: false },
+  resumeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Resume' },
+
+  otp: String,
+  otpExpiresAt: Date,
+  language: {
+    type: String,
+    default: "en"
+  },
+  
+  // Login History Array
+  loginHistory: [{
+    ip: String,
+    browser: String,
+    os: String,
+    deviceType: String,
+    timestamp: { type: Date, default: Date.now }
+  }]
 });
 
-module.exports = mongoose.model("User", UserSchema);
+// 🔥 THE MAGIC FIX: Check if model exists before compiling
+module.exports = mongoose.models.User || mongoose.model("User", UserSchema);

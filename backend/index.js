@@ -4,8 +4,8 @@ const app = express();
 const cors = require("cors");
 const { connect } = require("./db");
 const router = require("./Routes/index");
-const cron = require("node-cron"); // Required for scheduling tasks
-const User = require("./Model/User"); // Required to access the User database
+const cron = require("node-cron"); 
+const User = require("./Model/User"); 
 const port = 5000;
 
 // Middleware
@@ -28,7 +28,6 @@ connect();
 // ==========================================
 // CRON JOB: Monthly Limit Reset
 // ==========================================
-// Runs at 00:00 (midnight) on the 1st day of every month
 cron.schedule("0 0 1 * *", async () => {
   try {
     const result = await User.updateMany({}, { $set: { applicationsThisMonth: 0 } });

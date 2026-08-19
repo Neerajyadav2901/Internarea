@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-
 const Job = require("../Model/Job");
 
 router.post("/", async (req, res) => {

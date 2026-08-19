@@ -4,70 +4,65 @@ import { useSelector } from "react-redux";
 import { selectuser } from "@/Feature/Userslice";
 import { toast } from "react-toastify";
 import { Heart, MessageCircle, Share2, Send, Image as ImageIcon } from "lucide-react";
-import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 
-const PublicSpace = () => {
-  const user = useSelector(selectuser); // Redux se logged-in user
+export default function PublicSpace() {
+  const { t } = useLanguage(); 
+  const user = useSelector(selectuser); 
   const [posts, setPosts] = useState<any[]>([]);
   const [content, setContent] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [commentInputs, setCommentInputs] = useState<{ [key: string]: string }>({});
 
-  // Sabhi posts fetch karna
+  // ====== SAFE API URL LOGIC ======
+  const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const baseUrl = rawApiUrl.endsWith('/') ? rawApiUrl.slice(0, -1) : rawApiUrl;
+  // ================================
+
   const fetchPosts = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/post`);
-      setPosts(res.data);
-    } catch (error) {
-      console.error("Error fetching posts", error);
+      const res = await axios.get(`${baseUrl}/api/post`);
+      if (res.data) {
+        setPosts(res.data);
+      }
+    } catch (error: any) { 
+      console.error("Error fetching posts details:", error.message || error); 
     }
   };
 
-  useEffect(() => {
-    fetchPosts();
+  useEffect(() => { 
+    fetchPosts(); 
   }, []);
 
-  // Post Create karna
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast.error("Please login to create a post");
-      return;
-    }
-    if (!content.trim()) {
-      toast.error("Post content cannot be empty");
-      return;
-    }
+    if (!user) return toast.error("Please login to create a post");
+    if (!content.trim()) return toast.error("Post content cannot be empty");
 
     try {
       setLoading(true);
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/post/create`, {
-        // Backend ko user ki detail bhejein
-        userId: user.uid, // DHYAN DEIN: Backend ko yahan UID ki zaroorat hai
+      await axios.post(`${baseUrl}/api/post/create`, {
+        userId: user.uid,
         content,
         mediaUrl,
         mediaType: mediaUrl ? "image" : "none",
       });
-
       toast.success("Post uploaded successfully!");
-      setContent("");
-      setMediaUrl("");
-      fetchPosts(); // Feed update karein
+      setContent(""); 
+      setMediaUrl(""); 
+      fetchPosts();
     } catch (error: any) {
-      // Agar backend se error aaye (Limit reached ya 0 friends) toh usko Toast me dikhayein
-      const errorMessage = error.response?.data?.error || "Failed to create post";
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
+      toast.error(error.response?.data?.error || "Failed to create post");
+    } finally { 
+      setLoading(false); 
     }
   };
 
-  // Like Function
   const handleLike = async (postId: string) => {
     if (!user) return toast.error("Login to like posts");
     try {
-      await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/api/post/like/${postId}`, {
+      await axios.put(`${baseUrl}/api/post/like/${postId}`, {
         userId: user.uid,
       });
       fetchPosts();
@@ -76,10 +71,9 @@ const PublicSpace = () => {
     }
   };
 
-  // Share Function
   const handleShare = async (postId: string) => {
     try {
-      await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/api/post/share/${postId}`);
+      await axios.put(`${baseUrl}/api/post/share/${postId}`);
       toast.success("Post shared successfully!");
       fetchPosts();
     } catch (error) {
@@ -87,14 +81,13 @@ const PublicSpace = () => {
     }
   };
 
-  // Comment Function
   const handleComment = async (postId: string) => {
     if (!user) return toast.error("Login to comment");
     const text = commentInputs[postId];
     if (!text?.trim()) return;
 
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/post/comment/${postId}`, {
+      await axios.post(`${baseUrl}/api/post/comment/${postId}`, {
         userId: user.uid,
         text,
       });
@@ -105,17 +98,14 @@ const PublicSpace = () => {
     }
   };
 
-  // Yahan par console.log add kiya gaya hai
-  console.log("Meri Firebase UID ye hai:", user?.uid);
-
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Community Space 🌍</h1>
-          <p className="text-sm text-gray-600">Share updates, photos, and connect with peers.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t.communitySpace || "Community Space 🌍"}</h1>
+          <p className="text-sm text-gray-600">{t.communitySub || "Share updates, photos, and connect with peers."}</p>
         </div>
 
         {/* Create Post Box */}
@@ -125,30 +115,26 @@ const PublicSpace = () => {
               <div className="flex space-x-4">
                 <img src={user.photo || "/logo.png"} alt="User" className="w-10 h-10 rounded-full" />
                 <div className="flex-1">
-                  <textarea
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    placeholder={`What's on your mind, ${user.name}?`}
-                    className="w-full text-black p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
-                    rows={3}
+                  <textarea 
+                    value={content} 
+                    onChange={(e) => setContent(e.target.value)} 
+                    placeholder={t.postPlaceholder || `What's on your mind?`} 
+                    className="w-full text-black p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none" 
+                    rows={3} 
                   />
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="flex-1 mr-4 flex items-center border border-gray-200 rounded-lg px-3">
+                    <div className="flex-1 mr-4 flex items-center border rounded-lg px-3">
                       <ImageIcon className="h-5 w-5 text-gray-400" />
-                      <input
-                        type="text"
-                        value={mediaUrl}
-                        onChange={(e) => setMediaUrl(e.target.value)}
-                        placeholder="Image URL (Optional)"
-                        className="w-full text-black p-2 border-none focus:ring-0 outline-none text-sm"
+                      <input 
+                        type="text" 
+                        value={mediaUrl} 
+                        onChange={(e) => setMediaUrl(e.target.value)} 
+                        placeholder="Image URL (Optional)" 
+                        className="w-full text-black p-2 border-none focus:ring-0 outline-none text-sm" 
                       />
                     </div>
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
-                    >
-                      {loading ? "Posting..." : "Post"}
+                    <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50">
+                      {loading ? "..." : (t.postButton || "Post")}
                     </button>
                   </div>
                 </div>
@@ -156,60 +142,45 @@ const PublicSpace = () => {
             </form>
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow-sm p-6 mb-8 text-center">
-            <p className="text-gray-600 mb-4">Join the conversation with the community.</p>
-            <p className="text-blue-600 font-medium">Please login from the navbar to post and interact.</p>
+          <div className="bg-white rounded-lg shadow-sm p-6 mb-8 text-center text-blue-600 font-medium">
+            {t.loginToPost || "Please login from the navbar to post and interact."}
           </div>
         )}
 
-        {/* Posts Feed */}
+        {/* Feed */}
         <div className="space-y-6">
           {posts.map((post) => (
             <div key={post._id} className="bg-white rounded-lg shadow-sm p-6">
-              {/* Post Header */}
+              {/* Profile Header */}
               <div className="flex items-center mb-4">
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg">
                   {post.user?.name ? post.user.name.charAt(0) : "U"}
                 </div>
                 <div className="ml-3">
-                  <p className="text-sm font-semibold text-gray-900">{post.user?.name || "Anonymous User"}</p>
-                  <p className="text-xs text-gray-500">
+                 <p className="text-sm font-semibold text-gray-900">{post.user?.name || "Anonymous User"}</p>
+                 <p className="text-xs text-gray-500">
                     {new Date(post.createdAt).toLocaleDateString()} at {new Date(post.createdAt).toLocaleTimeString()}
-                  </p>
+                 </p>
                 </div>
               </div>
 
-              {/* Post Content */}
               <p className="text-gray-800 mb-4 whitespace-pre-wrap">{post.content}</p>
-              {post.mediaUrl && (
-                <div className="mb-4 rounded-lg overflow-hidden border border-gray-100">
-                  <img src={post.mediaUrl} alt="Post media" className="w-full object-cover max-h-96" />
-                </div>
-              )}
+              {post.mediaUrl && <img src={post.mediaUrl} alt="media" className="w-full object-cover max-h-96 rounded-lg mb-4" />}
 
-              {/* Action Buttons */}
               <div className="flex items-center gap-6 pt-4 border-t border-gray-100">
-                <button 
-                  onClick={() => handleLike(post._id)}
-                  className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${post.likes.includes(user?.uid) ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}
-                >
-                  <Heart className={`w-5 h-5 ${post.likes.includes(user?.uid) ? 'fill-current' : ''}`} />
-                  {post.likes.length} Likes
+                <button onClick={() => handleLike(post._id)} className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${post.likes.includes(user?.uid) ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
+                  <Heart className={`w-5 h-5 ${post.likes.includes(user?.uid) ? 'fill-current' : ''}`} /> 
+                  {post.likes.length} {t.likes || "Likes"}
                 </button>
-                <button className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors">
-                  <MessageCircle className="w-5 h-5" />
-                  {post.comments.length} Comments
+                <button className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-600">
+                  <MessageCircle className="w-5 h-5" /> {post.comments.length} {t.comments || "Comments"}
                 </button>
-                <button 
-                  onClick={() => handleShare(post._id)}
-                  className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-green-600 transition-colors ml-auto"
-                >
-                  <Share2 className="w-5 h-5" />
-                  {post.shares} Shares
+                <button onClick={() => handleShare(post._id)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-green-600 ml-auto">
+                  <Share2 className="w-5 h-5" /> {post.shares} {t.shares || "Shares"}
                 </button>
               </div>
 
-              {/* Comments Section */}
+              {/* Comments */}
               <div className="mt-4 pt-4 border-t border-gray-50">
                 {post.comments.length > 0 && (
                   <div className="mb-4 space-y-3">
@@ -222,20 +193,17 @@ const PublicSpace = () => {
                   </div>
                 )}
                 
-                {/* Add Comment */}
+                {/* Add Comment Input */}
                 {user && (
                   <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={commentInputs[post._id] || ""}
-                      onChange={(e) => setCommentInputs({ ...commentInputs, [post._id]: e.target.value })}
-                      placeholder="Write a comment..."
-                      className="flex-1 text-black bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-blue-500"
+                    <input 
+                      type="text" 
+                      value={commentInputs[post._id] || ""} 
+                      onChange={(e) => setCommentInputs({ ...commentInputs, [post._id]: e.target.value })} 
+                      placeholder={t.writeComment || "Write a comment..."} 
+                      className="flex-1 text-black bg-gray-50 border rounded-full px-4 py-2 text-sm outline-none" 
                     />
-                    <button 
-                      onClick={() => handleComment(post._id)}
-                      className="p-2 text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors"
-                    >
+                    <button onClick={() => handleComment(post._id)} className="p-2 text-white bg-blue-600 rounded-full hover:bg-blue-700">
                       <Send className="w-4 h-4" />
                     </button>
                   </div>
@@ -243,7 +211,7 @@ const PublicSpace = () => {
               </div>
             </div>
           ))}
-          
+
           {posts.length === 0 && !loading && (
             <div className="text-center text-gray-500 py-10 bg-white rounded-lg shadow-sm">
               No posts yet. Be the first to share something!
@@ -253,6 +221,4 @@ const PublicSpace = () => {
       </div>
     </div>
   );
-};
-
-export default PublicSpace;
+}

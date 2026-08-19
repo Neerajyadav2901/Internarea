@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const application = require("../Model/Application");
-const User = require("../Model/User"); // Naya User model import kiya
+const User = require("../Model/user"); // <-- FIX: Changed 'User' to 'user' (small 'u')
 
 // Helper: Monthly Limit Plans
 const PLAN_LIMITS = {

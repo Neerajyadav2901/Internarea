@@ -5,8 +5,10 @@ import { selectuser } from "@/Feature/Userslice";
 import { toast } from "react-toastify";
 import { Check } from "lucide-react";
 import Script from "next/script";
+import { useLanguage } from "@/context/LanguageContext"; // <-- NAYA IMPORT
 
 const Pricing = () => {
+  const { t } = useLanguage(); // <-- NAYA: Context se 't' nikala
   const user = useSelector(selectuser);
   const [loading, setLoading] = useState(false);
 
@@ -25,7 +27,7 @@ const Pricing = () => {
       setLoading(true);
       // 1. Create Order
       const orderRes = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/payment/create-order`,
+        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/payment/create-order`,
         { plan }
       );
 
@@ -39,7 +41,7 @@ const Pricing = () => {
         order_id: orderRes.data.order.id,
         handler: async function (response: any) {
           try {
-            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/verify-payment`, {
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/payment/verify-payment`, {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_order_id: response.razorpay_order_id,
               userId: user.uid,
@@ -72,10 +74,13 @@ const Pricing = () => {
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
       <div className="text-center mb-12">
-        <h2 className="text-3xl font-extrabold text-gray-900">Upgrade Your Plan</h2>
-        <p className="mt-4 text-lg text-gray-600">Choose the perfect plan to accelerate your career.</p>
-        <p className="mt-2 text-sm text-red-500 font-medium">
-          Note: Payments are only accepted between 10:00 AM and 11:00 AM IST.
+        {/* Dynamic Title */}
+        <h2 className="text-3xl font-extrabold text-gray-900">
+          {t.upgradePlan || "Upgrade Your Plan"}
+        </h2>
+        {/* Dynamic Subtitle */}
+        <p className="mt-4 text-lg text-gray-600">
+          {t.upgradeSub || "Choose the perfect plan to accelerate your career. Payments open daily from 10:00 AM to 11:00 AM IST."}
         </p>
       </div>
 
@@ -94,7 +99,7 @@ const Pricing = () => {
               </li>
               <li className="flex items-center text-gray-600">
                 <Check className="h-5 w-5 text-green-500 mr-2" />
-                Premium Support
+                {t.premiumSupport || "Premium Support"} {/* Dynamic Text */}
               </li>
             </ul>
 
@@ -105,7 +110,10 @@ const Pricing = () => {
                 p.price === 0 ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
-              {p.price === 0 ? "Current Plan" : `Upgrade to ${p.name}`}
+              {/* Dynamic Button Text */}
+              {p.price === 0 
+                ? (t.currentPlan || "Current Plan") 
+                : `${t.subscribeTo || "Subscribe to"} ${p.name}`}
             </button>
           </div>
         ))}

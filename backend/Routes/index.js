@@ -7,6 +7,8 @@ const application=require("./application")
 const post = require("./post");
 const user = require("./user");
 const payment = require("./payment");
+const resume = require("./resume");
+
 
 router.use("/admin", admin);
 router.use("/internship", intern);
@@ -15,5 +17,7 @@ router.use("/application", application);
 router.use("/post", post);
 router.use("/user", user);
 router.use("/payment", payment); 
+router.use("/resume", resume);
+
 
 module.exports = router;
